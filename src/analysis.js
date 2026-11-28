@@ -128,6 +128,14 @@ function buildPrincipalRows(rows, mode, companyPlans, segmentPlans) {
     `${row.id_segmento}|${row.cd_conta}`,
     row.ds_conta_segmento,
   ]));
+  const companyOperations = new Map(companyPlans.map((row) => [
+    `${row.id_empresa}|${row.cd_conta}`,
+    row.operacao,
+  ]));
+  const segmentOperations = new Map(segmentPlans.map((row) => [
+    `${row.id_segmento}|${row.cd_conta}`,
+    row.operacao,
+  ]));
   const principalRows = [];
 
   for (const { rootCode, rows: accountRows } of groups.values()) {
@@ -162,6 +170,8 @@ function buildPrincipalRows(rows, mode, companyPlans, segmentPlans) {
         : segmentRoot
           ? segmentDescriptions.get(`${frontier[0].id_segmento}|${segmentRoot}`) ?? segmentRoot
           : null,
+      operacao_empresa: companyOperations.get(`${frontier[0].id_empresa}|${companyRoot}`) ?? null,
+      operacao_segmento: segmentOperations.get(`${frontier[0].id_segmento}|${segmentRoot}`) ?? null,
       vl_conta: total,
       escala_moeda: 'UNIDADE',
       valor_normalizado: total,
@@ -205,9 +215,9 @@ export function queryAnalysis(database, mode, params = {}) {
       st.nome_setor AS setor, ss.nome_subsetor AS subsetor, sg.nome_segmento AS segmento,
       p.id_periodo, p.periodo, p.tipo_periodo, p.dt_ini_exerc, p.dt_fim_exerc,
       d.grupo_dfp, d.dt_refer, d.versao, d.ordem_exerc,
-      pc.cd_conta, pc.nivel_conta, pc.ds_conta_empresa,
+      pc.cd_conta, pc.nivel_conta, pc.ds_conta_empresa, pc.operacao AS operacao_empresa,
       ps.cd_conta AS cd_conta_segmento, ps.nivel_conta AS nivel_conta_segmento,
-      ps.ds_conta_segmento,
+      ps.ds_conta_segmento, ps.operacao AS operacao_segmento,
       d.moeda, d.escala_moeda, d.vl_conta, d.st_conta_fixa
     FROM demonstracao_financeira d
     JOIN empresas e ON e.id_empresa = d.id_empresa
@@ -244,14 +254,14 @@ export function queryAnalysis(database, mode, params = {}) {
     origem_valor: 'Valor reportado',
   }));
   const companyPlans = database.prepare(`
-    SELECT id_empresa, cd_conta, ds_conta_empresa
+    SELECT id_empresa, cd_conta, ds_conta_empresa, operacao
     FROM plano_conta_empresa
     WHERE id_empresa IN (${companyMarks}) AND nivel_conta = 1
   `).all(...companies);
   const segmentIds = [...new Set(mappedRows.map((row) => row.id_segmento))];
   const segmentPlans = segmentIds.length
     ? database.prepare(`
-        SELECT id_segmento, cd_conta, ds_conta_segmento
+        SELECT id_segmento, cd_conta, ds_conta_segmento, operacao
         FROM plano_conta_segmento
         WHERE id_segmento IN (${placeholders(segmentIds.length)}) AND nivel_conta = 1
       `).all(...segmentIds)

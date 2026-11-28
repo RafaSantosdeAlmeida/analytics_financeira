@@ -35,22 +35,22 @@ function createAnalysisDatabase(secondCurrency = 'REAL', companyList = companies
       `${cnpj},${name},${ticker},Financeiro,Intermediarios Financeiros,Bancos`),
   ].join('\n'), 'empresas.csv');
   uploadAndPersist(database, 'PLANO_CONTA_EMPRESA', [
-    'CNPJ_CIA;CD_CONTA;NIVEL_CONTA;DS_CONTA_EMPRESA',
+    'CNPJ_CIA;CD_CONTA;NIVEL_CONTA;DS_CONTA_EMPRESA;OPERACAO',
     ...companyList.flatMap(([cnpj]) => [
-      `${cnpj};3.01;1;Receita`,
-      `${cnpj};3.01.01;2;Receita operacional`,
-      `${cnpj};3.01.02;2;Outras receitas`,
-      `${cnpj};3.02;1;Custo`,
-      `${cnpj};8.44;1;Conta principal dinâmica`,
+      `${cnpj};3.01;1;Receita;(+)`,
+      `${cnpj};3.01.01;2;Receita operacional;(+)`,
+      `${cnpj};3.01.02;2;Outras receitas;(+)`,
+      `${cnpj};3.02;1;Custo;(-)`,
+      `${cnpj};8.44;1;Conta principal dinâmica;(=)`,
     ]),
   ].join('\n'), 'plano_conta_empresa.csv');
   uploadAndPersist(database, 'PLANO_CONTA_SEGMENTO', [
-    'SETOR;SUBSETOR;SEGMENTO;CD_CONTA;NIVEL_CONTA;DS_CONTA_SEGMENTO',
-    'Financeiro;Intermediarios Financeiros;Bancos;3.01;1;Receita',
-    'Financeiro;Intermediarios Financeiros;Bancos;3.01.01;2;Receita operacional',
-    'Financeiro;Intermediarios Financeiros;Bancos;3.01.02;2;Outras receitas',
-    'Financeiro;Intermediarios Financeiros;Bancos;3.02;1;Custo',
-    'Financeiro;Intermediarios Financeiros;Bancos;8.44;1;Conta principal dinâmica',
+    'SETOR;SUBSETOR;SEGMENTO;CD_CONTA;NIVEL_CONTA;DS_CONTA_SEGMENTO;OPERACAO',
+    'Financeiro;Intermediarios Financeiros;Bancos;3.01;1;Receita;(=)',
+    'Financeiro;Intermediarios Financeiros;Bancos;3.01.01;2;Receita operacional;(+) ',
+    'Financeiro;Intermediarios Financeiros;Bancos;3.01.02;2;Outras receitas;(+) ',
+    'Financeiro;Intermediarios Financeiros;Bancos;3.02;1;Custo;(-)',
+    'Financeiro;Intermediarios Financeiros;Bancos;8.44;1;Conta principal dinâmica;(=)',
   ].join('\n'), 'plano_conta_segmento.csv');
 
   const header = [
@@ -144,10 +144,14 @@ function addDetailedAccounts(database, count) {
   uploadAndPersist(database, 'DFP_DRE', `${header}\n${rows.join('\n')}\n`, 'detailed_dre.csv');
 }
 
-function extractPdfText(pdf) {
+function extractPdfStreams(pdf) {
   const source = pdf.toString('latin1');
   return [...source.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)]
-    .map(([, stream]) => inflateSync(Buffer.from(stream, 'latin1')).toString('latin1'))
+    .map(([, stream]) => inflateSync(Buffer.from(stream, 'latin1')).toString('latin1'));
+}
+
+function extractPdfText(pdf) {
+  return extractPdfStreams(pdf)
     .flatMap((content) => [...content.matchAll(/<([0-9A-Fa-f]+)>/g)]
       .map(([, hex]) => Buffer.from(hex, 'hex').toString('latin1')))
     .join('\n')
@@ -312,6 +316,8 @@ test('builds a financial report from the filtered SQLite analysis and generates 
   assert.equal(report.companies.length, 1);
   assert.equal(report.rows.length, 5);
   assert.equal(report.sourceRows.length, 5);
+  assert.equal(report.principalRows.find((row) => row.cd_conta === '3.01')
+    .operacao_empresa, '(+)');
   assert.equal(
     report.metricIndex.get('1|2025-12-31').get('revenue').value,
     10_000,
@@ -321,6 +327,9 @@ test('builds a financial report from the filtered SQLite analysis and generates 
   assert.ok(pdf.includes(Buffer.from('%%EOF')));
   const pageCount = (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length;
   const extractedText = extractPdfText(pdf);
+  assert.ok(extractedText.includes('Operação'));
+  assert.ok(extractedText.includes('ResumoDREnoperíodofinal2025:'));
+  assert.ok(extractedText.includes('(+)'));
   const pageLabels = [...extractedText.matchAll(/P(?:á|\?)gina(\d+)de(\d+)/g)];
   assert.equal(pageLabels.length, pageCount);
   assert.deepEqual(
@@ -395,10 +404,20 @@ test('identifies plotted series when a comparative report contains more than six
     tipoPeriodo: 'ANUAL',
     grupoDfp: 'CONSOLIDADO',
   });
+  assert.equal(report.principalRows.find((row) => row.cd_conta_segmento === '3.01')
+    .operacao_segmento, '(=)');
   const pdf = await generateFinancialReportPdf(report);
   const extractedText = extractPdfText(pdf);
+  const content = extractPdfStreams(pdf).join('\n');
 
   assert.equal(report.analysis.series.length, 7);
+  assert.ok(extractedText.includes('Operação'));
+  assert.ok(extractedText.includes('CódigoContaprincipalOperaçãoValornormalizado'));
+  assert.ok(extractedText.includes('(=)'));
+  assert.ok([...content.matchAll(/([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+scn/g)]
+    .some(([, red, green, blue]) => Math.abs(Number(red) - 219 / 255) < 0.000001
+      && Math.abs(Number(green) - 228 / 255) < 0.000001
+      && Math.abs(Number(blue) - 210 / 255) < 0.000001));
   assert.ok(extractedText.includes('tabelacompletainclui7.'));
   for (const [, , ticker] of manyCompanies) {
     assert.ok(extractedText.includes(ticker));

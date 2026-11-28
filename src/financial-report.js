@@ -16,6 +16,7 @@ const COLORS = {
   green: '#176b53',
   greenDark: '#124e3e',
   greenSoft: '#e6f2ec',
+  greenHighlight: '#DBE4D2',
   coral: '#b85f49',
   blue: '#477a99',
   yellow: '#d7a643',
@@ -333,7 +334,7 @@ function wrapTextToWidth(doc, value, width) {
   return lines;
 }
 
-function drawTable(doc, columns, rows, section) {
+function drawTable(doc, columns, rows, section, { highlightedRows = new Set() } = {}) {
   const tableWidth = columns.reduce((total, column) => total + column.width, 0);
   const xStart = MARGIN;
   const drawHeader = () => {
@@ -384,6 +385,8 @@ function drawTable(doc, columns, rows, section) {
 
   for (let index = 0; index < rows.length; index += 1) {
     const row = rows[index];
+    const highlighted = highlightedRows.has(index);
+    doc.font(highlighted ? 'Helvetica-Bold' : 'Helvetica').fontSize(7.5);
     const cells = columns.map((column, columnIndex) =>
       wrapTextToWidth(doc, row[columnIndex], column.width - 10));
     const rowLineCount = Math.max(1, ...cells.map((lines) => lines.length));
@@ -417,9 +420,10 @@ function drawTable(doc, columns, rows, section) {
       );
       drawHeaderOnCurrentPage();
       const y = doc.y;
-      if (index % 2 === 0) {
+      if (highlighted || index % 2 === 0) {
         doc.save();
-        doc.rect(xStart, y, tableWidth, height).fill(COLORS.pale);
+        doc.rect(xStart, y, tableWidth, height)
+          .fill(highlighted ? COLORS.greenHighlight : COLORS.pale);
         doc.restore();
       }
 
@@ -429,7 +433,8 @@ function drawTable(doc, columns, rows, section) {
         let value = cells[columnIndex].slice(lineOffset, lineOffset + fragmentLines).join('\n');
         if (fragment > 0 && columnIndex === 0 && !value) value = '(continuação)';
         if (value) {
-          doc.fillColor(COLORS.ink).font('Helvetica').fontSize(7.5)
+          doc.fillColor(COLORS.ink)
+            .font(highlighted ? 'Helvetica-Bold' : 'Helvetica').fontSize(7.5)
             .text(value, x + 5, y + TABLE_CELL_PADDING, {
               width: column.width - 10,
               height: height - TABLE_CELL_PADDING,
@@ -577,19 +582,28 @@ function drawExecutiveSummary(doc, data) {
         ? row.nivel_conta === 1
         : row.nivel_conta_segmento === 1 && row.cd_conta_segmento !== null));
   if (principalAccounts.length) {
-    drawParagraph(doc, `Contas principais no período final ${data.latestPeriod.periodo}:`,
+    drawParagraph(doc, `Resumo DRE no período final ${data.latestPeriod.periodo}:`,
       'Sumário executivo', { bold: true, gap: 0.35 });
     drawTable(doc, [
-      { title: 'Empresa', width: 90 },
-      { title: 'Código', width: 60 },
-      { title: 'Conta principal', width: 255 },
+      { title: 'Empresa', width: 82 },
+      { title: 'Código', width: 48 },
+      { title: 'Conta principal', width: 221 },
+      { title: 'Operação', width: 54 },
       { title: 'Valor normalizado', width: 110, align: 'right' },
     ], principalAccounts.map((row) => [
       rowCompanyName(data, row),
       accountCode(row, data.mode),
       accountDescription(row, data.mode),
+      (data.mode === 'individual' ? row.operacao_empresa : row.operacao_segmento) ?? '—',
       formatMoney(row.valor_normalizado, row.moeda),
-    ]), 'Sumário executivo');
+    ]), 'Sumário executivo', {
+      highlightedRows: new Set(principalAccounts.flatMap((row, index) => {
+        const operation = data.mode === 'individual'
+          ? row.operacao_empresa
+          : row.operacao_segmento;
+        return operation === '(=)' ? [index] : [];
+      })),
+    });
   }
 
   const insights = createInsights(data);
