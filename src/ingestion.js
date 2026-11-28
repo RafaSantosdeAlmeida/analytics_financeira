@@ -191,6 +191,7 @@ export function stageRow(type, source) {
         cd_conta: value('CD_CONTA'),
         nivel_conta: parseInteger(value('NIVEL_CONTA')),
         ds_conta_empresa: value('DS_CONTA_EMPRESA'),
+        operacao: value('OPERACAO') || null,
       };
       break;
     case 'PLANO_CONTA_SEGMENTO':
@@ -202,6 +203,7 @@ export function stageRow(type, source) {
         cd_conta: value('CD_CONTA'),
         nivel_conta: parseInteger(value('NIVEL_CONTA')),
         ds_conta_segmento: value('DS_CONTA_SEGMENTO'),
+        operacao: value('OPERACAO') || null,
       };
       break;
     case 'DFP_DRE': {

@@ -17,7 +17,48 @@ test('initializes the complete SQLite schema with foreign keys enabled', () => {
   assert.ok(tableNames.includes('raw_linha'));
   assert.ok(tableNames.includes('stg_linha'));
   assert.ok(tableNames.includes('demonstracao_financeira'));
+  assert.ok(database.prepare('PRAGMA table_info(plano_conta_empresa)')
+    .all().some((column) => column.name === 'operacao'));
+  assert.ok(database.prepare('PRAGMA table_info(plano_conta_segmento)')
+    .all().some((column) => column.name === 'operacao'));
   assert.equal(foreignKeys, 1);
+  assert.doesNotThrow(() => initializeDatabase(database));
+  database.close();
+});
+
+test('adds OPERACAO to existing account plan tables', () => {
+  const database = new DatabaseSync(':memory:');
+  initializeDatabase(database);
+  database.exec(`
+    INSERT INTO setor (id_setor, nome_setor) VALUES (1, 'Financeiro');
+    INSERT INTO subsetor (id_subsetor, id_setor, nome_subsetor)
+      VALUES (1, 1, 'Intermediarios Financeiros');
+    INSERT INTO segmento (id_segmento, id_subsetor, nome_segmento)
+      VALUES (1, 1, 'Bancos');
+    INSERT INTO empresas (id_empresa, cnpj_cia, denom_cia, id_segmento)
+      VALUES (1, '00000000000191', 'Empresa A', 1);
+    INSERT INTO plano_conta_empresa
+      (id_plano_conta_empresa, id_empresa, cd_conta, nivel_conta, ds_conta_empresa)
+      VALUES (1, 1, '3.01', 1, 'Receita');
+    INSERT INTO plano_conta_segmento
+      (id_plano_conta_segmento, id_segmento, cd_conta, nivel_conta, ds_conta_segmento)
+      VALUES (1, 1, '3.01', 1, 'Receita');
+    ALTER TABLE plano_conta_empresa DROP COLUMN operacao;
+    ALTER TABLE plano_conta_segmento DROP COLUMN operacao;
+  `);
+
+  initializeDatabase(database);
+
+  for (const table of ['plano_conta_empresa', 'plano_conta_segmento']) {
+    assert.ok(database.prepare(`PRAGMA table_info(${table})`)
+      .all().some((column) => column.name === 'operacao'));
+  }
+  assert.deepEqual({ ...database.prepare(`
+    SELECT cd_conta, operacao FROM plano_conta_empresa
+  `).get() }, { cd_conta: '3.01', operacao: null });
+  assert.deepEqual({ ...database.prepare(`
+    SELECT cd_conta, operacao FROM plano_conta_segmento
+  `).get() }, { cd_conta: '3.01', operacao: null });
   assert.doesNotThrow(() => initializeDatabase(database));
   database.close();
 });

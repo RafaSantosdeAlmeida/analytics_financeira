@@ -17,13 +17,13 @@ test('detects the five supported CSV layouts by their headers', () => {
       'SETOR_SUBSETOR_SEGMENTO',
     ],
     [
-      'CNPJ_CIA;CD_CONTA;NIVEL_CONTA;DS_CONTA_EMPRESA',
-      `${cnpj};3.01;1;Receita`,
+      'CNPJ_CIA;CD_CONTA;NIVEL_CONTA;DS_CONTA_EMPRESA;OPERACAO',
+      `${cnpj};3.01;1;Receita;(+)`,
       'PLANO_CONTA_EMPRESA',
     ],
     [
-      'SETOR;SUBSETOR;SEGMENTO;CD_CONTA;NIVEL_CONTA;DS_CONTA_SEGMENTO',
-      'Financeiro;Intermediários Financeiros;Bancos;3.01;1;Receita',
+      'SETOR;SUBSETOR;SEGMENTO;CD_CONTA;NIVEL_CONTA;DS_CONTA_SEGMENTO;OPERACAO',
+      'Financeiro;Intermediários Financeiros;Bancos;3.01;1;Receita;(-)',
       'PLANO_CONTA_SEGMENTO',
     ],
   ];
@@ -32,6 +32,25 @@ test('detects the five supported CSV layouts by their headers', () => {
     const result = parseAndStageCsv(Buffer.from(`${header}\n${row}\n`, 'utf8'));
     assert.equal(result.type, expectedType);
     assert.equal(result.stagedRows[0].status, 'VALIDO');
+  }
+});
+
+test('accepts legacy account plan CSVs without OPERACAO', () => {
+  const fixtures = [
+    [
+      'CNPJ_CIA;CD_CONTA;NIVEL_CONTA;DS_CONTA_EMPRESA',
+      `${cnpj};3.01;1;Receita`,
+    ],
+    [
+      'SETOR;SUBSETOR;SEGMENTO;CD_CONTA;NIVEL_CONTA;DS_CONTA_SEGMENTO',
+      'Financeiro;Intermediários Financeiros;Bancos;3.01;1;Receita',
+    ],
+  ];
+
+  for (const [header, row] of fixtures) {
+    const result = parseAndStageCsv(Buffer.from(`${header}\n${row}\n`, 'utf8'));
+    assert.equal(result.stagedRows[0].status, 'VALIDO');
+    assert.equal(result.stagedRows[0].data.operacao, null);
   }
 });
 

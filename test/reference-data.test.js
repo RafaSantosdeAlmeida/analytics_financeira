@@ -7,13 +7,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { initializeDatabase } from '../src/database.js';
 import { ingestCsv, persistBatch, stageBatch } from '../src/service.js';
     
-const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const referenceFiles = [
-  ['SETOR_SUBSETOR_SEGMENTO', 'dados/setor_subsetor_segmento.csv'],
-  ['EMPRESAS', 'dados/empresas.csv'],
-  ['PLANO_CONTA_EMPRESA', 'dados/plano_conta_empresa.csv'],
-  ['PLANO_CONTA_SEGMENTO', 'dados/plano_conta_segmento.csv'],
-  ['DFP_DRE', 'dados/demonstracoes_financeiras/2025/dfp_cia_aberta_DRE_con_2025.csv'],
+  ['SETOR_SUBSETOR_SEGMENTO', 'dados_brutos/01_setor_subsetor_segmento.csv'],
+  ['EMPRESAS', 'dados_brutos/02_empresas.csv'],
+  ['PLANO_CONTA_EMPRESA', 'dados_brutos/03_plano_conta_empresa.csv'],
+  ['PLANO_CONTA_SEGMENTO', 'dados_brutos/04_plano_conta_segmento.csv'],
+  ['DFP_DRE', 'dados_brutos/dre/2025/dfp_cia_aberta_DRE_con_2025.csv'],
 ];
 
 test('ingests all project CSVs through raw, staging, and core', () => {
@@ -41,6 +41,10 @@ test('ingests all project CSVs through raw, staging, and core', () => {
 
   assert.ok(dreResult.persistidas > 0, 'a DRE deve carregar observações com referências válidas');
   assert.ok(database.prepare('SELECT COUNT(*) AS count FROM empresas').get().count > 0);
+  assert.ok(database.prepare('SELECT COUNT(*) AS count FROM plano_conta_empresa WHERE operacao IS NOT NULL')
+    .get().count > 0);
+  assert.ok(database.prepare('SELECT COUNT(*) AS count FROM plano_conta_segmento WHERE operacao IS NOT NULL')
+    .get().count > 0);
   assert.ok(database.prepare('SELECT COUNT(*) AS count FROM demonstracao_financeira').get().count > 0);
   assert.ok(database.prepare('SELECT COUNT(*) AS count FROM stg_linha WHERE status_validacao = ?')
     .get('REVISAR').count >= 0);

@@ -44,13 +44,13 @@ function loadDimensions(database) {
     `${cnpj},Empresa A,EMPA,Financeiro,Intermediarios Financeiros,Bancos`,
   ].join('\n');
   const companyPlan = [
-    'CNPJ_CIA;CD_CONTA;NIVEL_CONTA;DS_CONTA_EMPRESA',
-    `${cnpj};3.04;1;Despesa operacional`,
-    `${cnpj};3.04.01;2;Despesa detalhada`,
+    'CNPJ_CIA;CD_CONTA;NIVEL_CONTA;DS_CONTA_EMPRESA;OPERACAO',
+    `${cnpj};3.04;1;Despesa operacional;(-)`,
+    `${cnpj};3.04.01;2;Despesa detalhada;(-)`,
   ].join('\n');
   const segmentPlan = [
-    'SETOR;SUBSETOR;SEGMENTO;CD_CONTA;NIVEL_CONTA;DS_CONTA_SEGMENTO',
-    'Financeiro;Intermediarios Financeiros;Bancos;3.04;1;Despesas operacionais',
+    'SETOR;SUBSETOR;SEGMENTO;CD_CONTA;NIVEL_CONTA;DS_CONTA_SEGMENTO;OPERACAO',
+    'Financeiro;Intermediarios Financeiros;Bancos;3.04;1;Despesas operacionais;(-)',
   ].join('\n');
 
   for (const [type, content, filename] of [
@@ -65,6 +65,44 @@ function loadDimensions(database) {
     persistBatch(database, batch.id_lote);
   }
 }
+
+test('persists OPERACAO in company and segment account plans', () => {
+  const database = new DatabaseSync(':memory:');
+  initializeDatabase(database);
+  loadDimensions(database);
+
+  const companyPlan = database.prepare(`
+    SELECT operacao FROM plano_conta_empresa WHERE cd_conta = '3.04'
+  `).get();
+  const segmentPlan = database.prepare(`
+    SELECT operacao FROM plano_conta_segmento WHERE cd_conta = '3.04'
+  `).get();
+
+  assert.equal(companyPlan.operacao, '(-)');
+  assert.equal(segmentPlan.operacao, '(-)');
+
+  const updatedCompanyPlan = upload(database, 'PLANO_CONTA_EMPRESA', [
+    'CNPJ_CIA;CD_CONTA;NIVEL_CONTA;DS_CONTA_EMPRESA;OPERACAO',
+    `${cnpj};3.04;1;Despesa operacional;(+)`,
+  ].join('\n'));
+  stageBatch(database, updatedCompanyPlan.id_lote);
+  persistBatch(database, updatedCompanyPlan.id_lote);
+
+  const updatedSegmentPlan = upload(database, 'PLANO_CONTA_SEGMENTO', [
+    'SETOR;SUBSETOR;SEGMENTO;CD_CONTA;NIVEL_CONTA;DS_CONTA_SEGMENTO;OPERACAO',
+    'Financeiro;Intermediarios Financeiros;Bancos;3.04;1;Despesas operacionais;(+) ',
+  ].join('\n'));
+  stageBatch(database, updatedSegmentPlan.id_lote);
+  persistBatch(database, updatedSegmentPlan.id_lote);
+
+  assert.equal(database.prepare(`
+    SELECT operacao FROM plano_conta_empresa WHERE cd_conta = '3.04'
+  `).get().operacao, '(+)');
+  assert.equal(database.prepare(`
+    SELECT operacao FROM plano_conta_segmento WHERE cd_conta = '3.04'
+  `).get().operacao, '(+)');
+  database.close();
+});
 
 test('persists raw, staging, and DRE core rows with idempotent retries', () => {
   const database = new DatabaseSync(':memory:');

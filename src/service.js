@@ -281,24 +281,27 @@ function persistCompanyPlan(database, row) {
     row.cnpj_cia,
   );
   database.prepare(`
-    INSERT INTO plano_conta_empresa (id_empresa, cd_conta, nivel_conta, ds_conta_empresa)
-    VALUES (?, ?, ?, ?)
+    INSERT INTO plano_conta_empresa (
+      id_empresa, cd_conta, nivel_conta, ds_conta_empresa, operacao
+    ) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT(id_empresa, cd_conta) DO UPDATE SET
       nivel_conta = excluded.nivel_conta,
-      ds_conta_empresa = excluded.ds_conta_empresa
-  `).run(company.id_empresa, row.cd_conta, row.nivel_conta, row.ds_conta_empresa);
+      ds_conta_empresa = excluded.ds_conta_empresa,
+      operacao = excluded.operacao
+  `).run(company.id_empresa, row.cd_conta, row.nivel_conta, row.ds_conta_empresa, row.operacao);
 }
 
 function persistSegmentPlan(database, row) {
   const segmentId = ensureSectorPath(database, row);
   database.prepare(`
     INSERT INTO plano_conta_segmento (
-      id_segmento, cd_conta, nivel_conta, ds_conta_segmento
-    ) VALUES (?, ?, ?, ?)
+      id_segmento, cd_conta, nivel_conta, ds_conta_segmento, operacao
+    ) VALUES (?, ?, ?, ?, ?)
     ON CONFLICT(id_segmento, cd_conta) DO UPDATE SET
       nivel_conta = excluded.nivel_conta,
-      ds_conta_segmento = excluded.ds_conta_segmento
-  `).run(segmentId, row.cd_conta, row.nivel_conta, row.ds_conta_segmento);
+      ds_conta_segmento = excluded.ds_conta_segmento,
+      operacao = excluded.operacao
+  `).run(segmentId, row.cd_conta, row.nivel_conta, row.ds_conta_segmento, row.operacao);
 }
 
 function persistHierarchy(database, row) {

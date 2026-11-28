@@ -33,6 +33,8 @@ A aplicação é organizada em três áreas: **Documentação**, com orientaçõ
 
 Carregue as referências na ordem `setor_subsetor_segmento`, `empresas`, `plano_conta_empresa`, `plano_conta_segmento` e, por fim, DRE. Os dados aceitos são preservados na raw mesmo quando há erros na staging.
 
+Nos planos de conta, a coluna `OPERACAO` é armazenada como metadado (`(+), (-), (=)`) nas contas da empresa e do segmento. Arquivos antigos sem essa coluna continuam aceitos e são gravados sem operação; esse campo não altera os cálculos ou gráficos atuais.
+
 ## Análises
 
 - Individual: uma empresa e uma conta do plano empresarial.

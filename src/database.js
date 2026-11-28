@@ -84,6 +84,7 @@ export function initializeDatabase(database) {
       cd_conta TEXT NOT NULL,
       nivel_conta INTEGER NOT NULL,
       ds_conta_empresa TEXT NOT NULL,
+      operacao TEXT,
       UNIQUE (id_empresa, cd_conta),
       UNIQUE (id_plano_conta_empresa, id_empresa)
     );
@@ -94,6 +95,7 @@ export function initializeDatabase(database) {
       cd_conta TEXT NOT NULL,
       nivel_conta INTEGER NOT NULL,
       ds_conta_segmento TEXT NOT NULL,
+      operacao TEXT,
       UNIQUE (id_segmento, cd_conta)
     );
 
@@ -127,6 +129,14 @@ export function initializeDatabase(database) {
     CREATE INDEX IF NOT EXISTS ix_demonstracao_empresa_periodo
       ON demonstracao_financeira(id_empresa, id_periodo);
   `);
+
+  for (const table of ['plano_conta_empresa', 'plano_conta_segmento']) {
+    const operationColumn = database.prepare(`PRAGMA table_info(${table})`)
+      .all().find((column) => column.name === 'operacao');
+    if (!operationColumn) {
+      database.exec(`ALTER TABLE ${table} ADD COLUMN operacao TEXT`);
+    }
+  }
 
   const segmentAccountColumn = database.prepare(
     'PRAGMA table_info(demonstracao_financeira)',
