@@ -63,33 +63,36 @@
       <section class="view primary-view" id="view-documentation" aria-labelledby="documentation-title" hidden>
         <div class="section-intro">
           <div><p class="eyebrow">GUIA DA PLATAFORMA</p><h2 id="documentation-title">Documentação</h2></div>
-          <p class="section-description">Entenda como carregar demonstrações financeiras e explorar os dados.</p>
+          <p class="section-description">Ingestão, validação e análise de demonstrações financeiras em uma aplicação local com SQLite.</p>
         </div>
         <section class="documentation-welcome">
           <span class="documentation-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M5 4.75A1.75 1.75 0 0 1 6.75 3H20v15H7a2 2 0 0 0-2 2V4.75Z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H20M9 7h7M9 10h7"/></svg>
           </span>
-          <div><p class="eyebrow">COMECE POR AQUI</p><h3>Da origem aos insights, em um só lugar.</h3><p>Carregue seus arquivos CSV, acompanhe as etapas de validação e consulte os resultados em análises financeiras.</p></div>
-          <button class="button button-primary" type="button" data-open-view="ingestion">Ir para Inserir Dados <span class="button-icon" aria-hidden="true">→</span></button>
+          <div><p class="eyebrow">COMECE POR AQUI</p><h3>Da origem aos insights, em um só lugar.</h3><p>Carregue um lote CSV, acompanhe a validação em cada etapa e consulte os dados por meio de análises individuais ou comparativas.</p></div>
+          <div class="documentation-actions">
+            <a class="button button-secondary" href="/Analytics_Financeira_Documentacao.pdf" download><span class="button-icon" aria-hidden="true">↓</span>Baixar PDF</a>
+            <button class="button button-primary" type="button" data-open-view="ingestion">Ir para Inserir Dados <span class="button-icon" aria-hidden="true">→</span></button>
+          </div>
         </section>
         <div class="documentation-grid">
           <article class="documentation-card">
-            <div class="documentation-card-heading"><span class="documentation-step">01</span><div><p class="eyebrow">IMPORTAÇÃO</p><h3>Prepare os dados</h3></div></div>
-            <p>Envie arquivos CSV de até 100 MB. O sistema reconhece cada formato pelo cabeçalho, mesmo que o nome do arquivo seja diferente.</p>
-            <div class="documentation-tip"><strong>Ordem recomendada</strong><span>Setores → empresas → planos de contas → demonstrações DRE</span></div>
+            <div class="documentation-card-heading"><span class="documentation-step">01</span><div><p class="eyebrow">IMPORTAÇÃO</p><h3>Prepare e carregue</h3></div></div>
+            <p>Selecione ou arraste um CSV de até 100 MB. O tipo é identificado pelo cabeçalho, não pelo nome do arquivo. Aceita vírgula ou ponto e vírgula e os formatos UTF-8, UTF-8 BOM e Windows-1252/Latin-1.</p>
+            <div class="documentation-tip"><strong>Ordem recomendada</strong><span>Setor/subsetor/segmento → empresas → plano da empresa → plano do segmento → DRE</span></div>
           </article>
           <article class="documentation-card">
             <div class="documentation-card-heading"><span class="documentation-step">02</span><div><p class="eyebrow">VALIDAÇÃO</p><h3>Acompanhe o pipeline</h3></div></div>
-            <p>Cada lote passa por três etapas. Revise as linhas de origem antes de avançar e confira os registros inválidos ou que precisam de revisão.</p>
-            <div class="pipeline-legend"><span><i class="legend-dot raw"></i>Raw <small>original</small></span><span><i class="legend-dot staging"></i>Staging <small>validado</small></span><span><i class="legend-dot core"></i>Core <small>persistido</small></span></div>
+            <p>Revise as linhas de origem e envie o lote para staging. Os estados são PENDENTE, VALIDO, INVALIDO e REVISAR. Dependências ausentes ficam em revisão até que o cadastro necessário seja carregado.</p>
+            <div class="pipeline-legend"><span><i class="legend-dot raw"></i>Raw <small>origem</small></span><span><i class="legend-dot staging"></i>Staging <small>tipagem</small></span><span><i class="legend-dot core"></i>Core <small>persistido</small></span></div>
           </article>
           <article class="documentation-card">
-            <div class="documentation-card-heading"><span class="documentation-step">03</span><div><p class="eyebrow">ANÁLISE</p><h3>Explore os resultados</h3></div></div>
-            <p>Filtre por setor, empresa, conta e período para visualizar séries históricas, comparar empresas e exportar os dados.</p>
+            <div class="documentation-card-heading"><span class="documentation-step">03</span><div><p class="eyebrow">ANÁLISE</p><h3>Explore e exporte</h3></div></div>
+            <p>Gere análises individuais por empresa e conta ou comparações entre duas ou mais empresas. Filtre por modalidade, período anual ou trimestral e intervalo de datas; depois exporte em PDF, CSV ou XLSX.</p>
             <button class="documentation-link" type="button" data-open-view="dashboard">Explorar o Dashboard <span aria-hidden="true">→</span></button>
           </article>
         </div>
-        <section class="documentation-note"><span class="note-mark" aria-hidden="true">i</span><p><strong>Sobre os dados:</strong> períodos e modalidades (individual e consolidado) são mantidos separados. Valores em moedas diferentes não são convertidos e não podem ser comparados diretamente.</p></section>
+        <section class="documentation-note"><span class="note-mark" aria-hidden="true">i</span><p><strong>Critérios importantes:</strong> só são persistidos registros DRE com <b>ORDEM_EXERC = ULTIMO</b>; PENULTIMO permanece na raw/staging como inválido. Períodos e modalidades individual/consolidado permanecem separados, os valores são normalizados pela escala reportada e moedas diferentes não são convertidas nem comparadas.</p></section>
       </section>
 
       <section class="view primary-view" id="view-ingestion" aria-labelledby="ingestion-title" hidden>

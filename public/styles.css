@@ -96,6 +96,8 @@ h4 { margin: 0; font: 600 13px 'Manrope', sans-serif; letter-spacing: 0; }
 .documentation-welcome h3 { margin-bottom: 5px; font-size: 16px; }
 .documentation-welcome p:last-child { max-width: 550px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .documentation-welcome .button { flex: 0 0 auto; }
+.documentation-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex: 0 0 auto; }
+.documentation-actions .button { width: 100%; text-decoration: none; }
 .documentation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .documentation-card { min-width: 0; padding: 19px; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; box-shadow: var(--shadow); }
 .documentation-card-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 15px; }
@@ -319,7 +321,9 @@ tbody tr:last-child td { border-bottom: 0; }
   .documentation-welcome { align-items: flex-start; flex-wrap: wrap; gap: 12px; padding: 17px; }
   .documentation-icon { width: 40px; height: 40px; flex-basis: 40px; }
   .documentation-welcome > div { flex-basis: calc(100% - 55px); }
-  .documentation-welcome .button { margin-left: 52px; }
+  .documentation-welcome .button { margin-left: 0; }
+  .documentation-actions { width: 100%; margin-left: 52px; flex-direction: row; }
+  .documentation-actions .button { width: auto; }
   .documentation-grid { grid-template-columns: minmax(0, 1fr); }
   .documentation-card:last-child { grid-column: auto; }
   .documentation-card > p { min-height: 0; }
