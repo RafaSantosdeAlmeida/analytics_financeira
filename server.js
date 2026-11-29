@@ -195,6 +195,7 @@ const exportColumns = [
   ['ds_conta_empresa', 'Conta da empresa'],
   ['cd_conta_segmento', 'Conta do segmento'],
   ['ds_conta_segmento', 'Descrição do segmento'],
+  ['operacao', 'Operação'],
   ['moeda', 'Moeda'],
   ['escala_moeda', 'Escala'],
   ['vl_conta', 'Valor na escala indicada'],
@@ -203,7 +204,10 @@ const exportColumns = [
 ];
 
 function exportRows(mode, query) {
-  return queryAnalysis(database, mode, analysisParams(query)).linhasVisao;
+  return queryAnalysis(database, mode, analysisParams(query)).linhasVisao.map((row) => ({
+    ...row,
+    operacao: mode === 'individual' ? row.operacao_empresa : row.operacao_segmento,
+  }));
 }
 
 app.get('/api/export/:mode', async (request, response, next) => {

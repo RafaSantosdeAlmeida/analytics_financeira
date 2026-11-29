@@ -219,6 +219,16 @@ function formatPercent(value) {
     : `${formatNumber(value, 1)}%`;
 }
 
+function normalizeOperation(value) {
+  const normalized = String(value ?? '')
+    .trim()
+    .replace(/\s+/g, '')
+    .replace(/[＋]/g, '+')
+    .replace(/[－−]/g, '-')
+    .replace(/[=＝]/g, '=');
+  return /^\([+\-=]\)$/.test(normalized) ? normalized : '—';
+}
+
 function variation(current, previous) {
   if (current === null || previous === null) return null;
   const difference = current - previous;
@@ -594,13 +604,15 @@ function drawExecutiveSummary(doc, data) {
       rowCompanyName(data, row),
       accountCode(row, data.mode),
       accountDescription(row, data.mode),
-      (data.mode === 'individual' ? row.operacao_empresa : row.operacao_segmento) ?? '—',
+      normalizeOperation(data.mode === 'individual'
+        ? row.operacao_empresa
+        : row.operacao_segmento),
       formatMoney(row.valor_normalizado, row.moeda),
     ]), 'Sumário executivo', {
       highlightedRows: new Set(principalAccounts.flatMap((row, index) => {
         const operation = data.mode === 'individual'
-          ? row.operacao_empresa
-          : row.operacao_segmento;
+          ? normalizeOperation(row.operacao_empresa)
+          : normalizeOperation(row.operacao_segmento);
         return operation === '(=)' ? [index] : [];
       })),
     });
@@ -1065,6 +1077,9 @@ function drawFullDetail(doc, data) {
     rowCompanyName(data, row),
     row.cd_conta,
     row.ds_conta_empresa,
+    normalizeOperation(data.mode === 'individual'
+      ? row.operacao_empresa
+      : row.operacao_segmento),
     formatNumber(row.vl_conta),
     row.escala_moeda,
     row.moeda,
@@ -1073,7 +1088,8 @@ function drawFullDetail(doc, data) {
     { title: 'Período', width: 48 },
     { title: 'Empresa', width: 54 },
     { title: 'Código', width: 48 },
-    { title: 'Conta (descrição original)', width: 175 },
+    { title: 'Conta (descrição original)', width: 150 },
+    { title: 'Operação', width: 25, align: 'center' },
     { title: 'Valor reportado', width: 78, align: 'right' },
     { title: 'Escala', width: 62 },
     { title: 'Moeda', width: 50 },
@@ -1088,7 +1104,7 @@ function drawCover(doc, data) {
   doc.fillColor('#c9ef77').font('Helvetica-Bold').fontSize(9)
     .text('ANALYTICS FINANCEIRA', MARGIN + 12, 72, { characterSpacing: 1.1 });
   doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(30)
-    .text('Relatório de\\nAnálise Financeira', MARGIN + 12, 112, {
+    .text('Relatório de\nAnálise Financeira', MARGIN + 12, 112, {
       width: width - 2 * MARGIN - 24,
       lineGap: 4,
     });

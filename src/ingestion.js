@@ -158,6 +158,16 @@ function parseInteger(value) {
   return Number(normalized);
 }
 
+function normalizeOperation(value) {
+  const normalized = String(value ?? '')
+    .trim()
+    .replace(/\s+/g, '')
+    .replace(/[＋]/g, '+')
+    .replace(/[－−]/g, '-')
+    .replace(/[=＝]/g, '=');
+  return /^\([+\-=]\)$/.test(normalized) ? normalized : null;
+}
+
 export function stageRow(type, source) {
   const value = (key) => String(source[key] ?? '').trim();
   let data;
@@ -191,7 +201,7 @@ export function stageRow(type, source) {
         cd_conta: value('CD_CONTA'),
         nivel_conta: parseInteger(value('NIVEL_CONTA')),
         ds_conta_empresa: value('DS_CONTA_EMPRESA'),
-        operacao: value('OPERACAO') || null,
+        operacao: normalizeOperation(value('OPERACAO')),
       };
       break;
     case 'PLANO_CONTA_SEGMENTO':
@@ -203,7 +213,7 @@ export function stageRow(type, source) {
         cd_conta: value('CD_CONTA'),
         nivel_conta: parseInteger(value('NIVEL_CONTA')),
         ds_conta_segmento: value('DS_CONTA_SEGMENTO'),
-        operacao: value('OPERACAO') || null,
+        operacao: normalizeOperation(value('OPERACAO')),
       };
       break;
     case 'DFP_DRE': {

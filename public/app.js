@@ -1,4 +1,8 @@
 const palette = ['#176b53', '#e47d61', '#477a99', '#d7a643', '#745e8b', '#64a58d'];
+const accountPalette = [
+  '#176b53', '#e47d61', '#477a99', '#d7a643', '#745e8b', '#64a58d',
+  '#c35b3f', '#395d8a', '#8a6b24', '#a04d78', '#3c7f7a', '#68753d',
+];
 const analysisHeaders = [
   ['cnpj_cia', 'CNPJ'],    
   ['denom_cia', 'Empresa'],
@@ -15,6 +19,7 @@ const analysisHeaders = [
   ['ds_conta_empresa', 'Conta da empresa'],
   ['cd_conta_segmento', 'Conta do segmento'],
   ['ds_conta_segmento', 'Descrição do segmento'],
+  ['operacao', 'Operação'],
   ['moeda', 'Moeda'],
   ['escala_moeda', 'Escala'],
   ['vl_conta', 'Valor'],
@@ -38,6 +43,7 @@ const state = {
   analysisParams: { individual: null, comparative: null },
   analysisPeriods: { individual: null, comparative: null },
   charts: { individual: {}, comparative: {} },
+  analysisResults: { individual: null, comparative: null },
   activePicker: null,
 };
 
@@ -994,9 +1000,10 @@ function compact(value) {
   return formatNumber(number);
 }
 
-function chartBars(mode, result) {
+function chartBars(mode, result, type = 'bar') {
   const panel = byId(`view-${mode}`);
   const canvas = panel.querySelector('.bar-canvas canvas');
+  const legend = panel.querySelector('.impact-chart-legend');
   const currencyLabel = result.moeda ? ` ${result.moeda}` : '';
   const bars = [...result.barras]
     .sort((left, right) => Math.abs(right.valorNormalizado) - Math.abs(left.valorNormalizado)
@@ -1007,11 +1014,55 @@ function chartBars(mode, result) {
     ? `${row.cdConta} · ${row.empresa}`
     : `${row.cdConta} · ${row.descricao}`);
   const values = bars.map((row) => row.valorNormalizado);
+  const accountTypes = new Map();
   const colors = bars.map((row) => {
-    const index = result.series.findIndex((series) => series.idEmpresa === row.idEmpresa);
-    return palette[Math.max(index, 0) % palette.length];
+    const codeParts = String(row.cdConta ?? '').split('.');
+    const accountType = codeParts.length >= 2 ? codeParts.slice(0, 2).join('.') : row.cdConta;
+    if (!accountTypes.has(accountType)) {
+      accountTypes.set(accountType, accountTypes.size);
+    }
+    return accountPalette[accountTypes.get(accountType) % accountPalette.length];
   });
   state.charts[mode].bar?.destroy();
+  if (type === 'pie') {
+    state.charts[mode].bar = new Chart(canvas, {
+      type: 'doughnut',
+      data: {
+        labels,
+        datasets: [{
+          data: bars.map((row) => Math.abs(row.valorNormalizado)),
+          backgroundColor: colors,
+          borderColor: '#ffffff',
+          borderWidth: 2,
+          hoverOffset: 8,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '48%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            padding: 10,
+            bodyFont: { family: 'DM Sans', size: 11 },
+            callbacks: {
+              title: (items) => labels[items[0]?.dataIndex] ?? '',
+              label: (context) => {
+                const row = bars[context.dataIndex];
+                const magnitude = formatNumber(Math.abs(row.valorNormalizado));
+                return `${row.operacao ?? 'Operação não informada'} · ${magnitude}${currencyLabel}`;
+              },
+            },
+          },
+        },
+      },
+    });
+    renderImpactLegend(legend, state.charts[mode].bar, bars, labels, colors, currencyLabel);
+    return;
+  }
+  legend.replaceChildren();
+  legend.hidden = true;
   state.charts[mode].bar = new Chart(canvas, {
     type: 'bar',
     data: { labels, datasets: [{ data: values, backgroundColor: colors, borderRadius: 4, barThickness: 17, maxBarThickness: 22 }] },
@@ -1049,10 +1100,56 @@ function chartBars(mode, result) {
   });
 }
 
+function renderImpactLegend(container, chart, rows, labels, colors, currencyLabel) {
+  const items = rows.map((row, index) => {
+    const button = document.createElement('button');
+    button.className = 'impact-chart-legend-item';
+    button.type = 'button';
+    button.setAttribute('aria-pressed', 'true');
+    button.title = `${labels[index]} · ${formatNumber(Math.abs(row.valorNormalizado))}${currencyLabel}`;
+
+    const swatch = document.createElement('span');
+    swatch.className = 'impact-chart-legend-swatch';
+    swatch.style.backgroundColor = colors[index];
+    swatch.setAttribute('aria-hidden', 'true');
+
+    const label = document.createElement('span');
+    label.className = 'impact-chart-legend-label';
+    label.textContent = labels[index];
+
+    const value = document.createElement('span');
+    value.className = 'impact-chart-legend-value';
+    value.textContent = `${formatNumber(Math.abs(row.valorNormalizado))}${currencyLabel}`;
+
+    button.append(swatch, label, value);
+    button.addEventListener('click', () => {
+      chart.toggleDataVisibility(index);
+      chart.update();
+      const visible = chart.getDataVisibility(index);
+      button.setAttribute('aria-pressed', String(visible));
+      button.classList.toggle('is-hidden', !visible);
+    });
+    return button;
+  });
+  container.replaceChildren(...items);
+  container.hidden = items.length === 0;
+}
+
 function renderAnalysisTable(container, rows) {
+  const mode = container.closest('[role="tabpanel"]')?.id === 'view-comparative'
+    ? 'comparative'
+    : 'individual';
+  const headers = analysisHeaders
+    .filter(([key]) => mode !== 'comparative' || key !== 'operacao_empresa')
+    .filter(([key]) => mode !== 'individual' || key !== 'operacao_segmento')
+    .map(([key, label]) => ({ key, label }));
+  const normalizedRows = rows.map((row) => ({
+    ...row,
+    operacao: mode === 'individual' ? row.operacao_empresa : row.operacao_segmento,
+  }));
   container.replaceChildren(makeTable(
-    analysisHeaders.map(([key, label]) => ({ key, label })),
-    rows,
+    headers,
+    normalizedRows,
     {
       formatValue: (key, value) => {
         if (['dt_ini_exerc', 'dt_fim_exerc', 'dt_refer'].includes(key) && value) return formatDate(value);
@@ -1168,12 +1265,18 @@ async function runAnalysis(panel) {
   status.classList.remove('is-stale', 'is-error');
   try {
     const result = await request(`/api/analysis/${mode}?${query}`);
+    state.analysisResults[mode] = result;
     const resultsPanel = byId(`view-${mode}`).querySelector('.analysis-results');
     const empty = byId(`view-${mode}`).querySelector('.analysis-empty');
     resultsPanel.hidden = false;
     empty.hidden = true;
     chartLine(mode, result, Boolean(values.axisSecondary));
-    chartBars(mode, result);
+    chartBars(mode, result, 'bar');
+    for (const button of byId(`view-${mode}`).querySelectorAll('[data-impact-chart]')) {
+      const active = button.dataset.impactChart === 'bar';
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
     renderKpis(mode, result);
     byId(`view-${mode}`).querySelector('[data-chart-currency]').textContent = result.moeda ?? 'Sem dados';
     byId(`view-${mode}`).querySelector('[data-chart-period]').textContent = result.dataBarras ? formatDate(result.dataBarras) : 'Sem dados';
@@ -1374,6 +1477,19 @@ async function initialize() {
   bindPicker();
   bindFilters();
   bindExports();
+  for (const button of document.querySelectorAll('[data-impact-chart]')) {
+    button.addEventListener('click', () => {
+      const panel = button.closest('.analysis-view');
+      const mode = panel?.id.replace('view-', '');
+      if (!mode || !state.analysisResults[mode]) return;
+      for (const sibling of panel.querySelectorAll('[data-impact-chart]')) {
+        const active = sibling === button;
+        sibling.classList.toggle('is-active', active);
+        sibling.setAttribute('aria-pressed', String(active));
+      }
+      chartBars(mode, state.analysisResults[mode], button.dataset.impactChart);
+    });
+  }
 
   try {
     await request('/api/health');

@@ -330,6 +330,7 @@ test('builds a financial report from the filtered SQLite analysis and generates 
   assert.ok(extractedText.includes('Operação'));
   assert.ok(extractedText.includes('ResumoDREnoperíodofinal2025:'));
   assert.ok(extractedText.includes('(+)'));
+  assert.ok(!extractedText.includes('Relatóriode\\nAnáliseFinanceira'));
   const pageLabels = [...extractedText.matchAll(/P(?:á|\?)gina(\d+)de(\d+)/g)];
   assert.equal(pageLabels.length, pageCount);
   assert.deepEqual(

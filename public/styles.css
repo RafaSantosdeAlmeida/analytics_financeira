@@ -478,6 +478,76 @@ tbody tr:last-child td { border-bottom: 0; }
 #view-dashboard .chart-panel { padding: 19px 20px 17px; }
 #view-dashboard .chart-heading { min-height: 42px; }
 #view-dashboard .chart-heading h3 { font-size: 16px; }
+#view-dashboard .impact-chart-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#view-dashboard .chart-type-toggle {
+  display: inline-flex;
+  padding: 2px;
+  background: #edf2ee;
+  border-radius: 6px;
+}
+#view-dashboard .chart-type-toggle button {
+  min-height: 28px;
+  padding: 0 8px;
+  color: #6f7d77;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 600;
+}
+#view-dashboard .chart-type-toggle button.is-active {
+  color: var(--green-dark);
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(22 57 43 / 8%);
+}
+#view-dashboard .impact-chart-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 5px 12px;
+  max-height: 150px;
+  overflow: auto;
+  margin-top: 12px;
+  padding: 9px;
+  background: #f7f9f7;
+  border-radius: 6px;
+}
+#view-dashboard .impact-chart-legend[hidden] { display: none; }
+#view-dashboard .impact-chart-legend-item {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px;
+  color: #53665c;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+#view-dashboard .impact-chart-legend-item:hover { background: #edf2ee; }
+#view-dashboard .impact-chart-legend-item.is-hidden { opacity: .42; }
+#view-dashboard .impact-chart-legend-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+#view-dashboard .impact-chart-legend-label {
+  overflow: hidden;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#view-dashboard .impact-chart-legend-value {
+  color: #718078;
+  font: 9px 'DM Mono', monospace;
+  white-space: nowrap;
+}
 #view-dashboard .line-canvas,
 #view-dashboard .bar-canvas { height: 290px; margin-top: 18px; }
 #view-dashboard .data-panel { margin-top: 18px; padding: 19px; }

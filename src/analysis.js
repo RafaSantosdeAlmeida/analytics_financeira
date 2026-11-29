@@ -102,6 +102,16 @@ function normalizeValue(value, scale) {
   return value * scaleMultiplier(scale);
 }
 
+function normalizeOperation(value) {
+  const normalized = String(value ?? '')
+    .trim()
+    .replace(/\s+/g, '')
+    .replace(/[＋]/g, '+')
+    .replace(/[－−]/g, '-')
+    .replace(/[=＝]/g, '=');
+  return /^\([+\-=]\)$/.test(normalized) ? normalized : null;
+}
+
 function rootAccountCode(code) {
   const parts = String(code ?? '').split('.');
   return parts.length >= 2 ? parts.slice(0, 2).join('.') : null;
@@ -130,11 +140,11 @@ function buildPrincipalRows(rows, mode, companyPlans, segmentPlans) {
   ]));
   const companyOperations = new Map(companyPlans.map((row) => [
     `${row.id_empresa}|${row.cd_conta}`,
-    row.operacao,
+    normalizeOperation(row.operacao),
   ]));
   const segmentOperations = new Map(segmentPlans.map((row) => [
     `${row.id_segmento}|${row.cd_conta}`,
-    row.operacao,
+    normalizeOperation(row.operacao),
   ]));
   const principalRows = [];
 
@@ -309,6 +319,7 @@ export function queryAnalysis(database, mode, params = {}) {
     empresa: companyNames.get(row.id_empresa),
     cdConta: mode === 'comparative' ? row.cd_conta_segmento : row.cd_conta,
     descricao: mode === 'individual' ? row.ds_conta_empresa : row.ds_conta_segmento,
+    operacao: mode === 'individual' ? row.operacao_empresa : row.operacao_segmento,
     moeda: row.moeda,
     escala: row.escala_moeda,
     valor: row.vl_conta,
