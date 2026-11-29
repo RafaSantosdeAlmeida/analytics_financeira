@@ -269,7 +269,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .axis-toggle input:disabled + .toggle-track { opacity: .45; }
 .filter-hint { color: #84918a; font-size: 10px; }
 .analysis-results { margin-top: 18px; }
-.chart-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 15px; align-items: stretch; }
+.chart-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 15px; align-items: stretch; }
 .chart-panel { min-width: 0; padding: 16px 17px 14px; }
 .chart-heading { min-height: 35px; display: flex; align-items: start; justify-content: space-between; gap: 15px; }
 .chart-heading .eyebrow { margin-bottom: 5px; }
@@ -277,6 +277,14 @@ tbody tr:last-child td { border-bottom: 0; }
 .chart-canvas { position: relative; width: 100%; }
 .line-canvas { height: 265px; margin-top: 15px; }
 .bar-canvas { height: 265px; margin-top: 15px; }
+.pie-section { min-width: 0; margin-top: 15px; }
+.pie-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 9px; }
+.pie-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.pie-canvas { height: 235px; margin-top: 10px; }
+.company-chart-filter { display: inline-flex; align-items: center; gap: 7px; color: #718078; font-size: 10px; white-space: nowrap; }
+.company-chart-filter select { max-width: 210px; min-width: 120px; height: 29px; padding: 0 24px 0 8px; color: #43584a; background: #fff; border: 1px solid #dfe7e0; border-radius: 4px; font: 10px 'DM Sans', sans-serif; }
+.chart-empty { display: grid; min-height: 110px; place-items: center; margin-top: 12px; padding: 14px; color: #829087; background: #f5f8f5; border-radius: 5px; font-size: 11px; text-align: center; }
+.chart-empty[hidden] { display: none; }
 .data-panel { margin-top: 16px; padding: 17px; }
 .data-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
 .data-heading .eyebrow { margin-bottom: 5px; }
@@ -355,6 +363,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .chart-panel, .data-panel { padding: 14px 12px; }
   .line-canvas { height: 240px; }
   .bar-canvas { height: 290px; }
+  .pie-panels { grid-template-columns: minmax(0, 1fr); }
   .data-heading { align-items: start; flex-direction: column; }
   .export-actions { align-self: stretch; }
   .export-actions .button { flex: 1; }
@@ -797,7 +806,7 @@ tbody tr:last-child td { border-bottom: 0; }
 #view-dashboard .kpi-label { color: #77857b; font-size: 10px; }
 #view-dashboard .kpi-value { color: #1d3528; font-size: clamp(20px, 1.9vw, 25px); }
 #view-dashboard .kpi-detail { color: #859188; font-size: 10px; }
-#view-dashboard .chart-grid { grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 14px; }
+#view-dashboard .chart-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
 #view-dashboard .chart-panel {
   padding: 19px 19px 15px;
   border-color: #e2e9e3;
@@ -818,6 +827,10 @@ tbody tr:last-child td { border-bottom: 0; }
 }
 #view-dashboard .line-canvas { height: 300px; margin-top: 11px; }
 #view-dashboard .bar-canvas { height: 300px; margin-top: 11px; }
+#view-dashboard .pie-canvas { height: 245px; margin-top: 11px; }
+#view-dashboard .pie-panels { gap: 14px; }
+#view-dashboard .pie-panel { padding-bottom: 14px; }
+#view-dashboard .pie-section-heading > .eyebrow { margin: 0; color: #7a8a7f; font-size: 9px; }
 #view-dashboard .data-panel {
   margin-top: 15px;
   padding: 18px;
@@ -892,6 +905,11 @@ tbody tr:last-child td { border-bottom: 0; }
   #view-dashboard .kpi-value { font-size: clamp(17px, 5vw, 22px); }
   #view-dashboard .line-canvas { height: 250px; }
   #view-dashboard .bar-canvas { height: 300px; }
+  #view-dashboard .pie-panels { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #view-dashboard .pie-canvas { height: 230px; }
+  #view-dashboard .pie-section-heading { align-items: flex-start; flex-direction: column; }
+  #view-dashboard .company-chart-filter { max-width: 100%; white-space: normal; }
+  #view-dashboard .company-chart-filter select { max-width: 100%; }
   #view-dashboard .chart-panel { padding: 15px 12px 12px; }
   #view-dashboard .chart-heading { gap: 8px; }
   #view-dashboard .data-panel { padding: 15px 12px; }

@@ -265,11 +265,28 @@
               <div class="chart-canvas line-canvas"><canvas aria-label="Gráfico de linha com histórico da conta" role="img"></canvas></div>
             </article>
             <article class="chart-panel bar-panel">
-              <div class="chart-heading"><div><p class="eyebrow">COMPOSIÇÃO DA DRE</p><h3>Contas de maior impacto</h3><span class="chart-description">Até 12 maiores valores absolutos · tabela completa abaixo</span></div><div class="impact-chart-tools"><div class="chart-type-toggle" role="group" aria-label="Tipo de gráfico"><button type="button" class="is-active" data-impact-chart="bar" aria-pressed="true">Barras</button><button type="button" data-impact-chart="pie" aria-pressed="false">Pizza</button></div><span class="chart-period" data-chart-period></span></div></div>
-              <div class="chart-canvas bar-canvas"><canvas aria-label="Gráfico de barras ou pizza por conta" role="img"></canvas></div>
-              <div class="impact-chart-legend" aria-label="Legenda das contas" hidden></div>
+              <div class="chart-heading"><div><p class="eyebrow">COMPOSIÇÃO DA DRE</p><h3>Resumo de contas do último período</h3><span class="chart-description">Até 12 maiores valores absolutos · tabela completa abaixo</span></div><div class="impact-chart-tools"><span class="chart-period" data-chart-period></span></div></div>
+              <div class="chart-canvas bar-canvas"><canvas aria-label="Gráfico de barras por conta" role="img"></canvas></div>
+              <div class="chart-empty" data-bar-empty hidden></div>
             </article>
           </div>
+          <section class="pie-section" aria-label="Ganhos e gastos do último período">
+            <div class="pie-section-heading"><p class="eyebrow">COMPOSIÇÃO DO ÚLTIMO PERÍODO</p></div>
+            <div class="pie-panels">
+              <article class="chart-panel pie-panel">
+                <div class="chart-heading"><div><p class="eyebrow">OPERAÇÃO (+)</p><h3>Principais ganhos</h3></div></div>
+                <div class="chart-canvas pie-canvas" data-pie-canvas="gains"><canvas aria-label="Gráfico doughnut dos principais ganhos" role="img"></canvas></div>
+                <div class="chart-empty" data-pie-empty="gains" hidden></div>
+                <div class="impact-chart-legend" data-pie-legend="gains" aria-label="Legenda dos principais ganhos" hidden></div>
+              </article>
+              <article class="chart-panel pie-panel">
+                <div class="chart-heading"><div><p class="eyebrow">OPERAÇÃO (-)</p><h3>Principais gastos</h3></div></div>
+                <div class="chart-canvas pie-canvas" data-pie-canvas="expenses"><canvas aria-label="Gráfico doughnut dos principais gastos" role="img"></canvas></div>
+                <div class="chart-empty" data-pie-empty="expenses" hidden></div>
+                <div class="impact-chart-legend" data-pie-legend="expenses" aria-label="Legenda dos principais gastos" hidden></div>
+              </article>
+            </div>
+          </section>
           <section class="data-panel">
             <div class="data-heading">
               <div><p class="eyebrow">BASE ANALÍTICA</p><h3 data-analysis-table-title>Contas principais</h3><span class="muted" data-row-count>0 registros</span></div>
@@ -325,11 +342,28 @@
               <div class="chart-canvas line-canvas"><canvas aria-label="Gráfico de linha comparativo" role="img"></canvas></div>
             </article>
             <article class="chart-panel bar-panel">
-              <div class="chart-heading"><div><p class="eyebrow">COMPOSIÇÃO DA DRE</p><h3>Contas de maior impacto</h3><span class="chart-description">Até 12 maiores valores absolutos · tabela completa abaixo</span></div><div class="impact-chart-tools"><div class="chart-type-toggle" role="group" aria-label="Tipo de gráfico"><button type="button" class="is-active" data-impact-chart="bar" aria-pressed="true">Barras</button><button type="button" data-impact-chart="pie" aria-pressed="false">Pizza</button></div><span class="chart-period" data-chart-period></span></div></div>
-              <div class="chart-canvas bar-canvas"><canvas aria-label="Gráfico de barras ou pizza comparativo" role="img"></canvas></div>
-              <div class="impact-chart-legend" aria-label="Legenda das contas comparadas" hidden></div>
+              <div class="chart-heading"><div><p class="eyebrow">COMPOSIÇÃO DA DRE</p><h3>Resumo de contas do último período</h3><span class="chart-description">Até 12 maiores valores absolutos · tabela completa abaixo</span></div><div class="impact-chart-tools"><label class="company-chart-filter">Empresa do resumo<select data-company-filter="bar" aria-label="Empresa do resumo de contas"><option value="">Todas as empresas</option></select></label><span class="chart-period" data-chart-period></span></div></div>
+              <div class="chart-canvas bar-canvas"><canvas aria-label="Gráfico de barras por conta e empresa" role="img"></canvas></div>
+              <div class="chart-empty" data-bar-empty hidden></div>
             </article>
           </div>
+          <section class="pie-section" aria-label="Ganhos e gastos do último período">
+            <div class="pie-section-heading"><p class="eyebrow">COMPOSIÇÃO DO ÚLTIMO PERÍODO</p><label class="company-chart-filter">Empresa das pizzas<select data-company-filter="pie" aria-label="Empresa dos gráficos de ganhos e gastos"><option value="">Todas as empresas</option></select></label></div>
+            <div class="pie-panels">
+              <article class="chart-panel pie-panel">
+                <div class="chart-heading"><div><p class="eyebrow">OPERAÇÃO (+)</p><h3>Principais ganhos</h3></div></div>
+                <div class="chart-canvas pie-canvas" data-pie-canvas="gains"><canvas aria-label="Gráfico doughnut comparativo dos principais ganhos" role="img"></canvas></div>
+                <div class="chart-empty" data-pie-empty="gains" hidden></div>
+                <div class="impact-chart-legend" data-pie-legend="gains" aria-label="Legenda dos principais ganhos" hidden></div>
+              </article>
+              <article class="chart-panel pie-panel">
+                <div class="chart-heading"><div><p class="eyebrow">OPERAÇÃO (-)</p><h3>Principais gastos</h3></div></div>
+                <div class="chart-canvas pie-canvas" data-pie-canvas="expenses"><canvas aria-label="Gráfico doughnut comparativo dos principais gastos" role="img"></canvas></div>
+                <div class="chart-empty" data-pie-empty="expenses" hidden></div>
+                <div class="impact-chart-legend" data-pie-legend="expenses" aria-label="Legenda dos principais gastos" hidden></div>
+              </article>
+            </div>
+          </section>
           <section class="data-panel">
             <div class="data-heading">
               <div><p class="eyebrow">BASE ANALÍTICA</p><h3 data-analysis-table-title>Contas principais</h3><span class="muted" data-row-count>0 registros</span></div>
